@@ -199,6 +199,40 @@ This is the same paragraph on a new line
             ],
         )
 
+    def test_text_to_textnodes_snakecase(self):
+        text = "snake_case"
+        new_node = text_to_textnodes(text)
+        self.assertListEqual([TextNode("snake_case", TextType.TEXT)], new_node,)
+
+    def test_text_to_textnodes_codeab(self):
+        text = "`a_b`"
+        new_node = text_to_textnodes(text)
+        self.assertListEqual(
+            [TextNode("a_b", TextType.CODE)], new_node,
+        )
+
+    def test_text_to_textnodes_itX(self):
+        text = ("_x_")
+        new_node = text_to_textnodes(text)
+        self.assertListEqual(
+            [TextNode("x", TextType.ITALIC)], new_node,
+        )
+
+    def test_text_to_textnodes_linkabc(self):
+        text = ("[l](http://a/b_c)")
+        new_node = text_to_textnodes(text)
+        self.assertListEqual(
+            [TextNode("l", TextType.LINK, "http://a/b_c")], new_node,
+        )
+
+    def test_text_to_textnodes_bisplit(self):
+        text = ("**bold** and _italic_")
+        new_node = text_to_textnodes(text)
+        self.assertListEqual(
+            [TextNode("bold", TextType.BOLD),
+            TextNode(" and ", TextType.TEXT),
+            TextNode("italic", TextType.ITALIC)], new_node,
+        )
 
 if __name__ == "__main__":
     unittest.main()

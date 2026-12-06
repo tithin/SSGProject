@@ -9,7 +9,11 @@ def split_nodes_delimiter(old_nodes, delimiter, text_type):
             new_nodes.append(old_node)
             continue
         split_nodes = []
-        sections = old_node.text.split(delimiter)
+        if delimiter == "_":
+            sections = re.split(r"(?<!\w)_|_(?!\w)", old_node.text)
+        else:
+            sections = old_node.text.split(delimiter)
+
         if len(sections) % 2 == 0:
             raise ValueError("invalid markdown, formatted section not closed")
         for i in range(len(sections)):
@@ -89,10 +93,11 @@ def extract_markdown_links(text):
 
 def text_to_textnodes(text):
     node = [TextNode(text, TextType.TEXT)]
-    node = split_nodes_delimiter(node, "**", TextType.BOLD)
-    node = split_nodes_delimiter(node, "_", TextType.ITALIC)
     node = split_nodes_delimiter(node, "`", TextType.CODE)
     node = split_nodes_image(node)
     node = split_nodes_link(node)
+    node = split_nodes_delimiter(node, "**", TextType.BOLD)
+    node = split_nodes_delimiter(node, "_", TextType.ITALIC)
+
 
     return node
