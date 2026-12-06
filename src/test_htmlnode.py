@@ -108,6 +108,33 @@ class TestHTMLNode(unittest.TestCase):
             "<h2><b>Bold text</b>Normal text<i>italic text</i>Normal text</h2>",
         )
 
+class TestEscaping(unittest.TestCase):
+    def test_text_escapes_markup(self):
+        self.assertEqual(
+            LeafNode("p", "1 < 2 & 3 > 2").to_html(),
+            "<p>1 &lt; 2 &amp; 3 &gt; 2</p>",
+        )
+
+    def test_raw_script_is_text(self):
+        self.assertEqual(
+            LeafNode(None, "<script>alert(1)</script>").to_html(), "&lt;script&gt;alert(1)&lt;/script&gt;"
+            )
+
+    def test_attribute_quotes(self):
+        self.assertEqual(
+            LeafNode("a", "click", {"href": 'x"y'}).to_html(), "<a href=\"x&quot;y\">click</a>",
+            )
+
+    def test_apostrophe_survives(self):
+        self.assertEqual(
+            LeafNode("p", "Tolkien's").to_html(), "<p>Tolkien's</p>"
+        )
+
+    def test_parent_escapes_children(self):
+        self.assertEqual(
+            ParentNode("div", [LeafNode("p", "a & b")]).to_html(), "<div><p>a &amp; b</p></div>"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
